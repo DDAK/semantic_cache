@@ -259,9 +259,60 @@ pytest tests/ -v
 python tests/benchmark.py
 ```
 
+## Kubernetes Deployment
+
+You can deploy a Semantic KV cluster to Kubernetes easily using the provided operator.
+
+### 1. Build the Docker Images
+Before deploying, you need to build the Docker images for the node and the operator.
+```bash
+# Build the core database node image
+docker build -t semantic-kv:latest .
+
+# Build the Kubernetes operator image
+docker build -t semantic-kv-operator:v4 operator/
+
+# If using Minikube, load the images into the cluster
+minikube image load semantic-kv:latest
+minikube image load semantic-kv-operator:v4
+```
+
+### 2. Install the CRD and Operator
+Apply the Kubernetes manifests to install the operator:
+```bash
+kubectl apply -f operator/crd.yaml
+kubectl apply -f operator/rbac.yaml
+kubectl apply -f operator/deployment.yaml
+```
+
+### 3. Create a SemanticKVCluster resource
+You can configure the cluster size and the embedding provider. The operator natively supports OpenAI embeddings if you provide your API key!
+
+```yaml
+# test-cluster.yaml
+apiVersion: semantickv.io/v1alpha1
+kind: SemanticKVCluster
+metadata:
+  name: my-semantic-cache
+  namespace: default
+spec:
+  size: 3
+  # Use 'sentence-transformer' for local ML, or 'openai' for API
+  embedding_provider: "openai"
+  openai_api_key: "sk-your-actual-api-key-here"
+  image: "semantic-kv:latest"
+```
+
+Apply your cluster configuration:
+```bash
+kubectl apply -f test-cluster.yaml
+```
+
+The operator will automatically provision the StatefulSet, configure the nodes to discover each other, and set up a headless service for your cluster!
+
 ## Roadmap
 
-- [ ] Kubernetes operator for easy deployment
+- [x] Kubernetes operator for easy deployment
 - [ ] Web UI for cluster monitoring
 - [ ] Redis protocol compatibility layer
 - [ ] Automatic rebalancing on node add/remove

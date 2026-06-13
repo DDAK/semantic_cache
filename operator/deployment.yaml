@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: semantic-kv-operator
+  namespace: default
+  labels:
+    app: semantic-kv-operator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: semantic-kv-operator
+  template:
+    metadata:
+      labels:
+        app: semantic-kv-operator
+    spec:
+      serviceAccountName: semantic-kv-operator
+      containers:
+        - name: operator
+          image: semantic-kv-operator:v4
+          imagePullPolicy: IfNotPresent

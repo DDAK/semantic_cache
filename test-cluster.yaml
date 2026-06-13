@@ -1,0 +1,10 @@
+apiVersion: semantickv.io/v1alpha1
+kind: SemanticKVCluster
+metadata:
+  name: my-semantic-cache
+  namespace: default
+spec:
+  size: 3
+  embedding_provider: "openai"
+  openai_api_key: "sk-your-actual-api-key-here"
+  image: "semantic-kv:latest"
